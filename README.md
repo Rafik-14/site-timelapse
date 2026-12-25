@@ -9,6 +9,9 @@ timelapse.capture ──> photos/ ──> FastAPI + FFmpeg ──> React dashboa
 The camera can be on this computer's network, or on a remote site that sends its photos over 4G through
 Cloudflare R2. For the remote site, follow [SETUP-4G.md](SETUP-4G.md).
 
+The network is modelled in [network/site-network.pkt](network/site-network.pkt) (open it with Cisco Packet
+Tracer 8.2.2 or newer). A server stands in for the camera and another for R2.
+
 ## Install (once)
 
 Needs Python 3.11+, Node.js and FFmpeg (on the PATH, or set its full path as `ffmpeg` in `config.json`).
