@@ -1,0 +1,20 @@
+{
+  "photos_dir": "photos",
+  "cameras": [
+    {
+      "id": "camera1",
+      "name": "Main site",
+      "url": "http://192.168.1.64/ISAPI/Streaming/channels/101/picture",
+      "username": "admin",
+      "password": "CAMERA PASSWORD",
+      "interval_minutes": 10,
+      "active_hours": [7, 18]
+    }
+  ],
+  "r2": {
+    "account_id": "CLOUDFLARE ACCOUNT ID",
+    "bucket": "site-timelapse",
+    "access_key_id": "KEY FROM THE SITE TOKEN",
+    "secret_access_key": "SECRET FROM THE SITE TOKEN"
+  }
+}

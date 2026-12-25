@@ -1,0 +1,19 @@
+{
+  "photos_dir": "photos",
+  "data_dir": "data",
+  "ffmpeg": "ffmpeg",
+  "cameras": [
+    {
+      "id": "camera1",
+      "name": "Main site",
+      "interval_minutes": 10,
+      "active_hours": [7, 18]
+    }
+  ],
+  "r2": {
+    "account_id": "CLOUDFLARE ACCOUNT ID",
+    "bucket": "site-timelapse",
+    "access_key_id": "KEY FROM THE OFFICE TOKEN",
+    "secret_access_key": "SECRET FROM THE OFFICE TOKEN"
+  }
+}

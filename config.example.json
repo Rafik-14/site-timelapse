@@ -1,0 +1,16 @@
+{
+  "photos_dir": "photos",
+  "data_dir": "data",
+  "ffmpeg": "ffmpeg",
+  "cameras": [
+    {
+      "id": "simulated",
+      "name": "Simulated site",
+      "url": "http://127.0.0.1:8090/ISAPI/Streaming/channels/1/picture",
+      "username": "admin",
+      "password": "simulated",
+      "interval_minutes": 1,
+      "active_hours": [0, 24]
+    }
+  ]
+}
