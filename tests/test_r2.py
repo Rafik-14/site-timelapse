@@ -73,10 +73,11 @@ def test_outage_then_recovery(tmp_path, cloud):
     with pytest.raises(r2.R2Error, match="cannot be reached"):
         Uploader(site).run_once()
     cloud.down = False
-    cloud.fail_after = 3  # 4G drops again after the status and two photos
+    # 4G drops again after the camera list, the status, two photos and their day list
+    cloud.fail_after = 6
     with pytest.raises(r2.R2Error):
         Uploader(site).run_once()
-    assert cloud.puts[1:] == [f"cam1/{TODAY}/08-20-00.jpg", f"cam1/{TODAY}/08-10-00.jpg"]
+    assert [k for k in cloud.puts if k.endswith(".jpg")] == [f"cam1/{TODAY}/08-20-00.jpg", f"cam1/{TODAY}/08-10-00.jpg"]
 
     cloud.fail_after = None
     restarted = Uploader(site)  # as after a power cut
@@ -133,8 +134,8 @@ def test_example_files_load_and_hide_secrets():
         assert "SECRET" not in repr(cfg) and "PASSWORD" not in repr(cfg)
 
 
-def test_site_part_needs_no_installed_packages():
-    code = "import sys, timelapse.site; print([m for m in ('PIL','fastapi','httpx') if m in sys.modules])"
-    out = subprocess.run([sys.executable, "-S", "-c", code], capture_output=True, text=True,
+def test_site_part_needs_only_pillow():
+    code = "import sys, timelapse.site; print([m for m in ('fastapi','pydantic','httpx') if m in sys.modules])"
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True,
                          cwd=Path(__file__).parent.parent)
     assert out.stdout.strip() == "[]", out.stderr

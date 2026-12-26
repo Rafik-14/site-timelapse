@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "site-timelapse",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-20",
+  "workers_dev": true,
+  "preview_urls": false,
+  "keep_vars": true,
+  "assets": { "directory": "./dist" },
+  "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "site-timelapse" }],
+  // Created by the first "npm run deploy", which also writes its id here.
+  "d1_databases": [{ "binding": "DB" }]
+  // Secrets, set with "npx wrangler secret put NAME": TEAM_DOMAIN, POLICY_AUD, ADMINS. See ONLINE.md.
+}

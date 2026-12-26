@@ -18,6 +18,7 @@ class Camera:
     password: str = field(default="", repr=False)
     interval_minutes: float = 10
     active_hours: tuple = (7, 18)  # from 07:00 up to 18:00
+    detection: bool = False  # alerts for people and vehicles, see ALERTS.md
 
 
 @dataclass(frozen=True)
@@ -30,12 +31,19 @@ class R2:
 
 
 @dataclass(frozen=True)
+class Telegram:
+    token: str = field(repr=False)
+    chat_id: str
+
+
+@dataclass(frozen=True)
 class Config:
     photos_dir: Path
     data_dir: Path
     ffmpeg: str
     cameras: tuple
     r2: R2 | None = None
+    telegram: Telegram | None = None
 
     def camera(self, camera_id):
         return next((c for c in self.cameras if c.id == camera_id), None)
@@ -61,6 +69,15 @@ def _r2(raw):
     return replace(r2, endpoint=(r2.endpoint or f"https://{r2.account_id}.r2.cloudflarestorage.com").rstrip("/"))
 
 
+def _telegram(raw):
+    if not raw:
+        return None
+    telegram = Telegram(**{k: str(v).strip() for k, v in raw.items()})
+    if not telegram.token or not telegram.chat_id:
+        raise ValueError("telegram: fill in token and chat_id")
+    return telegram
+
+
 def load(path=None):
     path = Path(path or os.environ.get("TIMELAPSE_CONFIG") or ROOT / "config.json")
     if not path.exists():
@@ -78,4 +95,5 @@ def load(path=None):
         ffmpeg=raw.get("ffmpeg", "ffmpeg"),
         cameras=cameras,
         r2=_r2(raw.get("r2")),
+        telegram=_telegram(raw.get("telegram")),
     )

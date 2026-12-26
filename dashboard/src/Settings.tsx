@@ -3,7 +3,7 @@ import type { Range } from "./Grid";
 
 export type Look = Pick<Recipe, "fps" | "width" | "timestamp" | "deflicker">;
 
-export function Settings({ first, last, range, look, count, dark, busy, onRange, onLook, onHideDark, onExport }: {
+export function Settings({ first, last, range, look, count, dark, busy, canEdit, onRange, onLook, onHideDark, onExport }: {
   first: string;
   last: string;
   range: Range;
@@ -11,6 +11,7 @@ export function Settings({ first, last, range, look, count, dark, busy, onRange,
   count: number;
   dark: number;
   busy: boolean;
+  canEdit: boolean; // viewers choose what to play, but do not export
   onRange: (change: Partial<Range> | null) => void; // null: the whole project
   onLook: (change: Partial<Look>) => void;
   onHideDark: () => void;
@@ -24,7 +25,7 @@ export function Settings({ first, last, range, look, count, dark, busy, onRange,
       className="settings"
       onSubmit={(e) => {
         e.preventDefault();
-        onExport();
+        if (canEdit) onExport();
       }}
     >
       <p className="length">
@@ -59,14 +60,14 @@ export function Settings({ first, last, range, look, count, dark, busy, onRange,
             {hours.slice(1).map((h) => <option key={h} value={h}>{h}:00</option>)}
           </select>
         </div>
-        {dark > 0 && (
+        {canEdit && dark > 0 && (
           <p className="dark">
             {dark === 1 ? "1 photo is" : `${dark} photos are`} too dark.
             <button type="button" className="link" onClick={onHideDark}>Hide {dark === 1 ? "it" : "them"}</button>
           </p>
         )}
       </fieldset>
-      <fieldset>
+      {canEdit && <fieldset>
         <legend>Picture</legend>
         <select aria-label="Video size" value={look.width} onChange={(e) => onLook({ width: Number(e.target.value) })}>
           <option value={1280}>HD, smaller file</option>
@@ -75,8 +76,8 @@ export function Settings({ first, last, range, look, count, dark, busy, onRange,
         </select>
         <label className="check"><input type="checkbox" checked={look.timestamp} onChange={(e) => onLook({ timestamp: e.target.checked })} />Show date and time</label>
         <label className="check"><input type="checkbox" checked={look.deflicker} onChange={(e) => onLook({ deflicker: e.target.checked })} />Reduce flicker</label>
-      </fieldset>
-      <button className="primary" disabled={!count || !valid || busy}>Export video</button>
+      </fieldset>}
+      {canEdit && <button className="primary" disabled={!count || !valid || busy}>Export video</button>}
     </form>
   );
 }
