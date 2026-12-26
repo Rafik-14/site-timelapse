@@ -23,8 +23,8 @@ export function Compare({ before, after, side, onSide }: {
       </div>
       <div className="stage">
         <div className="wipe">
-          <img src={imageUrl(after.id)} alt={`After: ${formatDay(dayOf(after))}`} />
-          <img src={imageUrl(before.id)} alt={`Before: ${formatDay(dayOf(before))}`} style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }} />
+          <img src={imageUrl(after)} alt={`After: ${formatDay(dayOf(after))}`} />
+          <img src={imageUrl(before)} alt={`Before: ${formatDay(dayOf(before))}`} style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }} />
           <i style={{ left: `${split}%` }} />
           <input type="range" min={0} max={100} step={0.5} value={split} aria-label="Divider between before and after" onChange={(e) => setSplit(Number(e.target.value))} />
         </div>

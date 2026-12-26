@@ -1,7 +1,8 @@
 """Starts the app.
 
     python run.py            everything on this computer (camera on the same network)
-    python run.py --office   the dashboard, with photos arriving from the site through R2
+    python run.py --office   the dashboard, with photos arriving from the site through R2;
+                             also builds the videos asked for in the online dashboard
 
 The site device runs "python -m timelapse.site" instead.
 """
@@ -19,9 +20,12 @@ def main():
     office = "--office" in sys.argv
     if office and not cfg.r2:
         raise SystemExit('config.json has no "r2" section. See SETUP-4G.md.')
-    commands = [["-m", "timelapse.download" if office else "timelapse.capture"],
-                ["-m", "uvicorn", "--factory", "timelapse.api:create_app", "--port", str(PORT),
-                 "--log-level", "warning"]]
+    commands = [["-m", "timelapse.online"]] if office else []
+    commands += [["-m", "timelapse.download" if office else "timelapse.capture"],
+                 ["-m", "uvicorn", "--factory", "timelapse.api:create_app", "--port", str(PORT),
+                  "--log-level", "warning"]]
+    if not office and any(c.detection for c in cfg.cameras):
+        commands.append(["-m", "timelapse.watch"])
     if not office and any(c.url.startswith("http://127.0.0.1:8090/") for c in cfg.cameras):
         commands.insert(0, ["-m", "timelapse.simcam"])
     running = [subprocess.Popen([sys.executable, *c], cwd=config.ROOT) for c in commands]

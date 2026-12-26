@@ -1,12 +1,14 @@
 import { formatDay, formatLength, type Video } from "./api";
 
-export function Videos({ videos, onDelete, onStart }: { videos: Video[]; onDelete: (id: number) => void; onStart: () => void }) {
+export function Videos({ videos, online, onDelete, onStart }: {
+  videos: Video[]; online: boolean; onDelete?: (id: number) => void; onStart: () => void; // no onDelete for viewers
+}) {
   if (!videos.length)
     return (
       <div className="blank">
         <h2>No videos yet</h2>
-        <p>Choose the days and hours you want, then export.</p>
-        <button className="primary" onClick={onStart}>Make a video</button>
+        <p>{onDelete ? "Choose the days and hours you want, then export." : "Finished videos appear here. Until then, play the photos in Timelapse."}</p>
+        <button className="primary" onClick={onStart}>{onDelete ? "Make a video" : "Open Timelapse"}</button>
       </div>
     );
   return (
@@ -30,11 +32,13 @@ export function Videos({ videos, onDelete, onStart }: { videos: Video[]; onDelet
                 <p>
                   {v.status === "done"
                     ? `${formatLength(v.seconds!)} from ${v.frames} photos, ${(v.size! / 1e6).toFixed(1)} MB`
-                    : (v.error ?? "You can keep working while it builds.")}
+                    : (v.error ?? (online && v.status === "queued"
+                      ? "It starts when the office computer is on."
+                      : "You can keep working while it builds."))}
                 </p>
               </div>
               {v.status === "done" && <a className="button" href={`${file}?download=true`}>Download</a>}
-              {v.status !== "running" && (
+              {onDelete && (online || v.status !== "running") && (
                 <button className="quiet" onClick={() => confirm("Delete this video? Your photos are kept.") && onDelete(v.id)}>Delete</button>
               )}
             </div>

@@ -9,7 +9,7 @@ export function Viewer({ photos, first, current, fps, onSeek, onHide }: {
   current: Photo;
   fps: number;
   onSeek: (photo: Photo) => void;
-  onHide: (photo: Photo) => void;
+  onHide?: (photo: Photo) => void; // not for viewers
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const images = useRef(new Map<number, HTMLImageElement>());
@@ -31,11 +31,12 @@ export function Viewer({ photos, first, current, fps, onSeek, onHide }: {
     const wanted = new Set(frames.map((f) => f.id));
     for (const id of images.current.keys()) if (!wanted.has(id)) images.current.delete(id);
     const count = () => active && setLoaded(frames.filter((f) => images.current.get(f.id)?.complete).length);
-    for (const { id } of frames) {
+    for (const frame of frames) {
+      const { id } = frame;
       let img = images.current.get(id);
       if (!img) {
         img = new Image();
-        img.src = thumbUrl(id);
+        img.src = thumbUrl(frame);
         images.current.set(id, img);
       }
       if (!img.complete) {
@@ -65,9 +66,9 @@ export function Viewer({ photos, first, current, fps, onSeek, onHide }: {
     };
     const small = images.current.get(current.id);
     if (small?.complete) draw(small);
-    else load(thumbUrl(current.id));
+    else load(thumbUrl(current));
     // Paused: swap in the full photo after a moment.
-    const timer = playing ? undefined : setTimeout(() => load(imageUrl(current.id)), 150);
+    const timer = playing ? undefined : setTimeout(() => load(imageUrl(current)), 150);
     return () => {
       active = false;
       clearTimeout(timer);
@@ -104,7 +105,7 @@ export function Viewer({ photos, first, current, fps, onSeek, onHide }: {
       if (e.key === " " && ready) setPlaying((p) => !p);
       else if (e.key === "ArrowLeft") step(-1);
       else if (e.key === "ArrowRight") step(1);
-      else if (e.key === "h" && !playing) onHide(current);
+      else if (e.key === "h" && onHide && !playing) onHide(current);
       else return;
       e.preventDefault();
     };
@@ -139,9 +140,11 @@ export function Viewer({ photos, first, current, fps, onSeek, onHide }: {
             onSeek(frames[Number(e.target.value)]);
           }}
         />
-        <button onClick={() => onHide(current)} disabled={playing || current.flag === "unreadable"} title="H">
-          {current.hidden ? "Show in video" : "Hide from video"}
-        </button>
+        {onHide && (
+          <button onClick={() => onHide(current)} disabled={playing || current.flag === "unreadable"} title="H">
+            {current.hidden ? "Show in video" : "Hide from video"}
+          </button>
+        )}
       </div>
     </div>
   );

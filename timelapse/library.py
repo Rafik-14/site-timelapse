@@ -4,17 +4,11 @@ import threading
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 
-from PIL import Image, ImageStat
+from PIL import Image
+
+from .photo import inspect, sky_color
 
 DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
-TOO_DARK = 45  # average brightness, 0 to 255
-THUMB = (480, 480)
-
-
-def sky_color(img):
-    """Average colour of the top third: shows the light at that moment."""
-    top = img.crop((0, 0, img.width, max(1, img.height // 3)))
-    return "#%02x%02x%02x" % tuple(round(v) for v in ImageStat.Stat(top).mean[:3])
 
 
 class Library:
@@ -58,7 +52,7 @@ class Library:
             with ThreadPoolExecutor(4) as pool:
                 for start in range(0, len(new), 100):  # show progress on large imports
                     batch = new[start:start + 100]
-                    self._add(batch, found, list(pool.map(self._inspect, batch)))
+                    self._add(batch, found, list(pool.map(inspect, [self.cfg.photos_dir / p for p in batch])))
             self._add_missing_colors()
             return len(new)
 
@@ -74,18 +68,6 @@ class Library:
         if updates:
             with self.db.connect() as c:
                 c.executemany("UPDATE photos SET color = ? WHERE id = ?", updates)
-
-    def _inspect(self, path):
-        try:
-            with Image.open(self.cfg.photos_dir / path) as img:
-                size = img.size
-                img.draft("RGB", (960, 960))
-                img = img.convert("RGB")
-                img.thumbnail(THUMB)
-            brightness = ImageStat.Stat(img.convert("L")).mean[0]
-            return size, brightness, "dark" if brightness < TOO_DARK else None, sky_color(img), img
-        except Exception:  # damaged file: list it, but keep it out of videos
-            return (None, None), None, "unreadable", None, None
 
     def _add(self, batch, found, results):
         with self.db.connect() as c:

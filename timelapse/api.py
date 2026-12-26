@@ -14,7 +14,8 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, model_validator
 
-from . import config
+from . import alerts, config
+from .capture import write_atomic
 from .db import Database, photo_filter
 from .library import Library
 from .video import Exporter, select_photos
@@ -99,6 +100,11 @@ def create_app(cfg=None, background=True):
             raise HTTPException(404, "Unknown photo")
         return photo
 
+    @app.get("/api/me")
+    def me():
+        """The online dashboard answers this with the signed-in person's role."""
+        return {"role": "admin", "online": False}
+
     @app.get("/api/cameras")
     def cameras():
         now, result = datetime.now(), []
@@ -110,7 +116,7 @@ def create_app(cfg=None, background=True):
             except (OSError, ValueError, KeyError):
                 error = None
             result.append({"id": cam.id, "name": cam.name, "interval_minutes": cam.interval_minutes,
-                           "active_hours": cam.active_hours, **stats, "error": error,
+                           "active_hours": cam.active_hours, "detection": cam.detection, **stats, "error": error,
                            "state": camera_state(cam, stats["last_photo"], now)})
         return result
 
@@ -150,6 +156,32 @@ def create_app(cfg=None, background=True):
         if not path.exists():
             raise HTTPException(404, "The photo file is missing")
         return FileResponse(path)
+
+    @app.get("/api/alerts")
+    def list_alerts(camera: str):
+        folder = alerts.folder(cfg, need_camera(camera).id)
+        status = alerts.read_json(folder / "status.json")
+        if status:
+            status["telegram"] = {"used": cfg.telegram is not None,
+                                  "error": alerts.read_json(folder / "telegram.json", {}).get("error")}
+        return {"alerts": alerts.recent(cfg, camera), "settings": alerts.settings(cfg, camera), "status": status}
+
+    @app.get("/api/alerts/{name}/image")
+    def alert_image(name: str, camera: str):
+        path = alerts.folder(cfg, need_camera(camera).id) / f"{name}.jpg"
+        if not alerts.describe(name) or not path.exists():
+            raise HTTPException(404, "Unknown alert")
+        return FileResponse(path, headers={"Cache-Control": "private, max-age=86400"})
+
+    @app.put("/api/alerts/settings")
+    def save_alert_settings(camera: str, body: dict):
+        need_camera(camera)
+        try:
+            new = alerts.check(body)
+        except (ValueError, TypeError) as e:
+            raise HTTPException(422, str(e))
+        write_atomic(alerts.folder(cfg, camera) / "settings.json", json.dumps(new).encode())
+        return new
 
     def public(video):
         return {**video, "recipe": json.loads(video["recipe"])}

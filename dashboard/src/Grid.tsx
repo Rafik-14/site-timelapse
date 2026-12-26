@@ -174,7 +174,7 @@ export function Grid({ photos, interval, range, markers, onSeek, onRange }: {
         ))}
         {hover && !moved && (
           <figure className="peek" style={{ left: Math.max(90, Math.min(size.w - 90, hover.x)) }}>
-            <img src={thumbUrl(hover.photo.id)} alt="" />
+            <img src={thumbUrl(hover.photo)} alt="" />
             <figcaption>{formatDay(dayOf(hover.photo))}, {formatTime(hover.photo.taken_at)}{hover.photo.hidden ? ", hidden" : ""}</figcaption>
           </figure>
         )}

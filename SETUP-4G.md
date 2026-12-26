@@ -20,7 +20,7 @@ sent when it returns, newest first. Your PC checks R2 every minute and can be of
    | Token | Permission | Used by |
    |---|---|---|
    | `site` | Object Read & Write | The site device |
-   | `office` | Object Read only | Your PC |
+   | `office` | Object Read & Write | Your PC (it sends finished videos to the online dashboard) |
 
 4. Note each token's **Access Key ID** and **Secret Access Key** (the secret is shown once), and your
    **Account ID**. If the site device is stolen, delete the `site` token and create a new one.
@@ -34,9 +34,18 @@ must be the same on both sides. No camera password is needed here. Then:
 .venv\Scripts\python run.py --office
 ```
 
+To open the dashboard from any phone or computer, and share it with your client, continue with
+[ONLINE.md](ONLINE.md).
+
 ## 3. The site device (Raspberry Pi)
 
-It needs Python 3.10 or newer and nothing else. Copy the `timelapse` folder to `/opt/site-timelapse`, and
+It needs Python 3.10 or newer and Pillow, which makes the thumbnails:
+
+```bash
+sudo apt install python3-pil
+```
+
+Copy the `timelapse` folder to `/opt/site-timelapse`, and
 `config.site.example.json` as `/opt/site-timelapse/config.json`. Fill in the camera and the `site` token.
 
 Test it:
@@ -71,6 +80,8 @@ sudo systemctl enable --now site-timelapse
 journalctl -u site-timelapse -f       # follow what it does
 ```
 
+For alerts when a person or vehicle enters at night, continue with [ALERTS.md](ALERTS.md).
+
 **Set the time zone** with `sudo timedatectl set-timezone Africa/Algiers`: photo names use local time.
 
 **Clock:** most Raspberry Pi models have no clock battery. After a power cut without 4G, the time can be wrong
@@ -81,7 +92,8 @@ battery, avoids this.
 
 The camera decides the size of each photo. Check a saved photo, then: size x photos per day x 30.
 At 0.5 MB and 66 photos a day (every 10 minutes, 7:00 to 18:00), that is about 1 GB a month. If photos are
-larger, lower the resolution or picture quality in the camera's settings.
+larger, lower the resolution or picture quality in the camera's settings. Alerts add a little: a photo of
+about 0.1 to 0.2 MB each time, sent twice (Telegram and dashboard), and small checks every 5 minutes.
 
 ## Problems
 

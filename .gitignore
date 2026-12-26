@@ -6,3 +6,6 @@ dashboard/dist/
 photos/
 data/
 config.json
+.wrangler/
+.dev.vars*
+models/
